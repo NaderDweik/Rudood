@@ -1,0 +1,342 @@
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------ *
+ * Rudood design tokens — neo-brutal "Gumroad energy"
+ * Thick near-black outlines, hard offset shadows (no blur), a mostly
+ * white/off-white canvas, and loud white-label pop colors doing the
+ * talking. Supersedes the flat "Souk Editorial" material — see
+ * EXPERIENCE_REDESIGN_SPEC.md for the pivot rationale.
+ * Everything visual derives from here. Change a token → whole app moves.
+ * Tailwind v4 exposes each token below as a utility:
+ *   --color-clay-ink       → bg-clay-ink / text-clay-ink / border-clay-ink
+ *   --radius-clay-lg       → rounded-clay-lg
+ *   --shadow-clay-raised   → shadow-clay-raised
+ * ------------------------------------------------------------------ */
+@theme {
+  /* Typography — Archivo Black is the loud, confident display voice
+     (wordmark, page titles, hero numbers, via `.font-display`) — chunky,
+     sticker-energy, not another Inter/Roboto/Space Grotesk reset. IBM Plex
+     Sans runs UI/body text so dense ops screens stay readable, not shouty.
+     Cairo carries both roles in Arabic — its 800/900 weights stand in for
+     Archivo Black's confidence at any size. */
+  --font-sans: 'IBM Plex Sans', 'Cairo', ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: 'Cairo', ui-sans-serif, sans-serif;
+  --font-display: 'Archivo Black', 'Cairo', ui-sans-serif, system-ui, sans-serif;
+
+  /* Surfaces — white/off-white canvas. Hierarchy comes from thick ink
+     borders + hard offset shadows now, not tone-on-tone fills. */
+  --color-clay-bg: #faf7f0;
+  --color-clay-surface: #ffffff;
+  --color-clay-raised: #ffffff;
+  --color-clay-sunken: #f2efe6;
+
+  /* Ink (text + the brutal border/shadow color) — near-black, warm-tinted */
+  --color-clay-ink: #18140f;
+  --color-clay-muted: #5c5748;
+  --color-clay-subtle: #948d78;
+
+  /* Border tint for plain hairline dividers (list rows, headers) — kept
+     quieter than ink on purpose: dense lists stay scannable, not carnival.
+     Thick ink borders are reserved for surfaces that float (cards, panels,
+     buttons, nav) via the surface and nav-active component classes below. */
+  --color-clay-shadow: #18140f;
+  --color-clay-highlight: #ffffff;
+  --color-clay-border: #e3ddc9;
+
+  /* Accent (primary) — Primary brand color. White-label controllable:
+     see src/features/branding. Overridden at runtime as plain hex or
+     color-mix() expressions on :root, so keep these as the *defaults*.
+     Default is a loud Gumroad-pink pop, not safe beige. */
+  --color-clay-accent: #ff5c8a;
+  --color-clay-accent-strong: #d94570;
+  --color-clay-accent-soft: #ffe1ea;
+
+  /* Secondary brand color — soft fills, chips, secondary actions, the
+     nav-active tint. Also white-label controllable. Defaults to a sunny
+     pop yellow that reads loud next to the pink primary. */
+  --color-clay-secondary: #ffd166;
+  --color-clay-secondary-strong: #d9a93f;
+  --color-clay-secondary-soft: #fff3d6;
+
+  /* Semantic — punched up to match the loud palette, hue meaning unchanged */
+  --color-success: #16a34a;
+  --color-success-soft: #d7f4e2;
+  --color-warning: #e8a317;
+  --color-warning-soft: #fdedc8;
+  --color-warning-strong: #8a5f0a;
+  --color-danger: #e5484d;
+  --color-danger-soft: #fde0df;
+  --color-info: #3b82f6;
+  --color-info-soft: #dce8fe;
+
+  /* Radii — big rounded chunks, paired with thick strokes (classic
+     neo-brutal: bold outline + generous radius, not sharp corners). */
+  --radius-clay-sm: 0.625rem;
+  --radius-clay-md: 0.875rem;
+  --radius-clay-lg: 1.25rem;
+  --radius-clay-xl: 1.5rem;
+  --radius-clay-2xl: 1.75rem;
+
+  /* Elevation — hard offset shadows, no blur: the neo-brutal signature.
+     Insets/wells get border only (they don't float, so no shadow). */
+  --shadow-clay-raised: 4px 4px 0 0 var(--color-clay-ink);
+  --shadow-clay-sm: 3px 3px 0 0 var(--color-clay-ink);
+  --shadow-clay-panel: 5px 5px 0 0 var(--color-clay-ink);
+  --shadow-clay-inset: none;
+  --shadow-clay-icon: 2px 2px 0 0 var(--color-clay-ink);
+  --shadow-clay-focus: 0 0 0 3px color-mix(in srgb, var(--color-clay-accent) 55%, transparent);
+
+  /* Motion — one calm easing family, used everywhere instead of ad-hoc durations */
+  --ease-clay: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --duration-clay-fast: 120ms;
+  --duration-clay: 200ms;
+  --duration-clay-slow: 320ms;
+}
+
+/* ------------------------------------------------------------------ *
+ * Base
+ * ------------------------------------------------------------------ */
+:root {
+  font-family: var(--font-sans);
+  letter-spacing: -0.01em;
+  color: var(--color-clay-ink);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Arabic content uses Cairo automatically, no per-element classes needed */
+:lang(ar) {
+  font-family: var(--font-arabic);
+  letter-spacing: 0;
+}
+
+/* Display type — the brand's loud typographic signature. Used sparingly:
+   wordmark, page titles, hero numbers. Falls back to Cairo's heaviest
+   weight for Arabic content instead of faking a Latin-only face. */
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+:lang(ar) .font-display {
+  font-family: var(--font-arabic);
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--color-clay-bg);
+}
+
+#root {
+  min-height: 100svh;
+}
+
+/* ------------------------------------------------------------------ *
+ * Surface primitives — white/off-white fills + a thick ink border, with
+ * a hard offset shadow (no blur) on anything that floats above the page
+ * (panel, card, button). Wells/insets get the border only — they sit
+ * in the page, they don't float over it.
+ * ------------------------------------------------------------------ */
+@layer components {
+  .surface-panel {
+    position: relative;
+    border-radius: var(--radius-clay-xl);
+    background: var(--color-clay-raised);
+    border: 2px solid var(--color-clay-ink);
+    box-shadow: var(--shadow-clay-panel);
+  }
+
+  .surface-panel-2xl {
+    position: relative;
+    border-radius: var(--radius-clay-2xl);
+    background: var(--color-clay-raised);
+    border: 2px solid var(--color-clay-ink);
+    box-shadow: var(--shadow-clay-panel);
+  }
+
+  /* Clip inset/raised fills to rounded corners */
+  .surface-inset[class*='rounded-clay'],
+  .surface-raised[class*='rounded-clay'] {
+    overflow: hidden;
+  }
+
+  .surface-raised {
+    background: var(--color-clay-raised);
+    border: 2px solid var(--color-clay-ink);
+    box-shadow: var(--shadow-clay-raised);
+  }
+
+  .surface-raised-sm {
+    background: var(--color-clay-raised);
+    border: 2px solid var(--color-clay-ink);
+    box-shadow: var(--shadow-clay-sm);
+  }
+
+  .surface-inset {
+    background: var(--color-clay-sunken);
+    border: 2px solid var(--color-clay-ink);
+    box-shadow: none;
+  }
+
+  .surface-icon {
+    background: var(--color-clay-surface);
+    border: 2px solid var(--color-clay-ink);
+    box-shadow: var(--shadow-clay-icon);
+  }
+
+  /* Interactive raised surface (buttons, nav) — the classic neo-brutal
+     "sticker button": hard shadow at rest, pops further on hover, then
+     presses flat against the page on click (shadow collapses to 0). */
+  .surface-pressable {
+    background: var(--color-clay-raised);
+    border: 2px solid var(--color-clay-ink);
+    box-shadow: var(--shadow-clay-sm);
+    transition:
+      transform var(--duration-clay-fast) var(--ease-clay),
+      box-shadow var(--duration-clay-fast) var(--ease-clay),
+      background var(--duration-clay-fast) var(--ease-clay);
+  }
+  .surface-pressable:hover:not(:disabled) {
+    background: var(--color-clay-surface);
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 0 var(--color-clay-ink);
+  }
+  .surface-pressable:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 0 var(--color-clay-ink);
+  }
+
+  /* Accent (primary) pressable — black border + black text on the loud
+     brand fill, straight out of the Gumroad button playbook. */
+  .surface-accent {
+    background: var(--color-clay-accent);
+    border: 2px solid var(--color-clay-ink);
+    box-shadow: var(--shadow-clay-sm);
+    color: var(--color-clay-ink);
+    transition:
+      transform var(--duration-clay-fast) var(--ease-clay),
+      box-shadow var(--duration-clay-fast) var(--ease-clay),
+      background var(--duration-clay-fast) var(--ease-clay);
+  }
+  .surface-accent:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-clay-accent) 85%, white);
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 0 var(--color-clay-ink);
+  }
+  .surface-accent:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 0 var(--color-clay-ink);
+  }
+
+  /* Sidebar nav item states — the shell's signature move: active items
+     get a thick ink outline + a hard offset shadow + a loud yellow-soft
+     fill, like a sticker stuck on the nav. A transparent border of the
+     same width sits on every item at rest so nothing shifts on select. */
+  .clay-nav {
+    position: relative;
+    border: 2px solid transparent;
+    transition:
+      background var(--duration-clay-fast) var(--ease-clay),
+      border-color var(--duration-clay-fast) var(--ease-clay),
+      box-shadow var(--duration-clay-fast) var(--ease-clay),
+      color var(--duration-clay-fast) var(--ease-clay),
+      transform var(--duration-clay-fast) var(--ease-clay);
+  }
+  .clay-nav:hover {
+    background: color-mix(in srgb, var(--color-clay-secondary) 12%, transparent);
+  }
+  /* Stitch active: white sticker, ink outline, hard shadow, brand primary text */
+  .clay-nav-active {
+    background: #ffffff;
+    border-color: var(--color-clay-ink);
+    box-shadow: 2px 2px 0 0 var(--color-clay-ink);
+    color: var(--color-clay-accent-strong);
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Motion & scroll niceties
+ * ------------------------------------------------------------------ */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    /* Focus rings use the accent tint everywhere */
+    outline-color: var(--color-clay-accent);
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--color-clay-ink) 30%, transparent);
+    border-radius: 9999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--color-clay-ink) 45%, transparent);
+    background-clip: content-box;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Reusable keyframes for overlays/toasts */
+@keyframes clay-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes clay-scale-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+@keyframes clay-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+@keyframes clay-slide-in-end {
+  from {
+    opacity: 0;
+    transform: translateX(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes clay-slide-in-end-rtl {
+  from {
+    opacity: 0;
+    transform: translateX(-1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
