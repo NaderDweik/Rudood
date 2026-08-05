@@ -1,3 +1,6 @@
+// middleware/ — reusable request gates that run before controllers
+// (auth, logging, permissions, etc.). Call next() or end the response.
+// This file: require a valid Bearer access JWT and set req.user, else 401.
 const { verifyAccessToken } = require('../utils/token')
 
 module.exports = function requireAuth(req, res, next) {

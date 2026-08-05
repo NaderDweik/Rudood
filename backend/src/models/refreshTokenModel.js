@@ -1,8 +1,9 @@
-const db = require('../config/db')
-const { hashToken } = require('../utils/token')
-
+// models/ — database access for one table/domain. SQL only; no Express req/res.
+// This file: refresh_tokens table (store / findActive / revoke / cleanup).
 // Only the SHA-256 hash of a refresh token is persisted, so a database leak
 // does not hand out usable tokens.
+const db = require('../config/db')
+const { hashToken } = require('../utils/token')
 
 async function store({ userId, token, expiresAt }) {
   const { rows } = await db.query(

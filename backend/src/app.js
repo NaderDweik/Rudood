@@ -1,3 +1,6 @@
+// Express application setup (exportable for tests without opening a port).
+// Wires global middleware (helmet, CORS, JSON, cookies, rate limit), mounts
+// route modules, and installs 404 + error handlers.
 const express = require('express')
 const helmet = require('helmet')
 const cors = require('cors')
