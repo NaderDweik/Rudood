@@ -1,3 +1,6 @@
+// utils/ — pure helpers with no HTTP and no database access.
+// Shared crypto/JWT helpers used by controllers, middleware, and models.
+// This file: sign/verify access + refresh JWTs, hash refresh tokens for storage.
 const crypto = require('crypto')
 const jwt = require('jsonwebtoken')
 

@@ -1,3 +1,6 @@
+// config/ — shared infrastructure setup (DB, env-backed clients, etc.).
+// This file: Postgres connection pool + thin helpers (query, healthcheck).
+// One place for DB access; models call query(), they do not create pools.
 const { Pool } = require('pg')
 
 if (!process.env.DATABASE_URL) {

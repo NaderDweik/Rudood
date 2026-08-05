@@ -1,3 +1,7 @@
+// controllers/ — HTTP use cases for a feature.
+// Read body/cookies/headers, call models + utils, shape the response / errors.
+// No raw SQL and no route wiring here.
+// This file: signup, login, refresh rotation, logout, me.
 const crypto = require('crypto')
 const bcrypt = require('bcrypt')
 const { validationResult } = require('express-validator')

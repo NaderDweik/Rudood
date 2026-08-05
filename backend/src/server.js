@@ -1,3 +1,9 @@
+// Process entry. Loads env, checks secrets, connects to DB
+// starts listening, handles shutdown. Not business logic.
+
+// Process entry point (not business logic).
+// Loads env, validates required secrets, boots the DB, then starts listening
+// and handles graceful shutdown (SIGINT / SIGTERM).
 require('dotenv').config()
 
 const REQUIRED_ENV = ['DATABASE_URL', 'JWT_ACCESS_SECRET', 'JWT_REFRESH_SECRET']

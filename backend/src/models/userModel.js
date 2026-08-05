@@ -1,3 +1,6 @@
+// models/ — database access for one table/domain. SQL only; no Express req/res.
+// Controllers call these functions; models never know about HTTP.
+// This file: users table (create / findById / findByEmail / findByEmailWithPassword).
 const db = require('../config/db')
 
 // Never select password_hash here — only findByEmailWithPassword may expose it.

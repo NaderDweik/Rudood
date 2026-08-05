@@ -1,3 +1,6 @@
+// routes/ — URL map only: path, method, validators, middleware, controller.
+// No business logic or SQL here — just "what URLs exist and who handles them".
+// This file: /auth/signup, /login, /refresh, /logout, /me.
 const express = require('express')
 const rateLimit = require('express-rate-limit')
 const { body } = require('express-validator')
