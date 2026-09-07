@@ -22,7 +22,7 @@ if (process.env.JWT_ACCESS_SECRET === process.env.JWT_REFRESH_SECRET) {
 
 // Required after the env check so config/db.js sees a populated process.env.
 const app = require('./app')
-const db = require('./config/db')
+const db = require('./1-config/db')
 
 const port = Number(process.env.PORT || 4000)
 

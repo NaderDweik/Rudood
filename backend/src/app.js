@@ -6,8 +6,8 @@ const helmet = require('helmet')
 const cors = require('cors')
 const cookieParser = require('cookie-parser')
 const rateLimit = require('express-rate-limit')
-const authRoutes = require('./routes/authRoutes')
-const db = require('./config/db')
+const authRoutes = require('./6-routes/authRoutes')
+const db = require('./1-config/db')
 
 const app = express()
 

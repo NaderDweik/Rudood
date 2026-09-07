@@ -3,11 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "description": "Sign-up / sign-in REST API with JWT access tokens and rotated refresh tokens",
-  "main": "src/server.js",
+  "main": "src/7-server.js",
   "type": "commonjs",
   "scripts": {
-    "start": "node src/server.js",
-    "dev": "nodemon src/server.js"
+    "start": "node src/7-server.js",
+    "dev": "nodemon src/7-server.js"
   },
   "license": "ISC",
   "dependencies": {

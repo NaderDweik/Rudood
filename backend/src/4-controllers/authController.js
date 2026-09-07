@@ -1,23 +1,27 @@
-// controllers/ — HTTP use cases for a feature.
-// Read body/cookies/headers, call models + utils, shape the response / errors.
-// No raw SQL and no route wiring here.
-// This file: signup, login, refresh rotation, logout, me.
+// A controller is the function that decides what 
+// happens when someone calls an API action like signup or login.
+
 const crypto = require('crypto')
 const bcrypt = require('bcrypt')
 const { validationResult } = require('express-validator')
-const userModel = require('../models/userModel')
-const refreshTokenModel = require('../models/refreshTokenModel')
-const { signAccessToken, signRefreshToken, verifyRefreshToken } = require('../utils/token')
+const userModel = require('../2-models/userModel')
+const refreshTokenModel = require('../2-models/refreshTokenModel')
+const { signAccessToken, signRefreshToken, verifyRefreshToken } = require('../3-utils/token')
 
-const BCRYPT_ROUNDS = 12
-const PG_UNIQUE_VIOLATION = '23505'
-const REFRESH_COOKIE = 'rudood_refresh'
+
+// three constants
+const BCRYPT_ROUNDS = 12 /// the number of rounds to hash the password
+const PG_UNIQUE_VIOLATION = '23505' /// postgres unique violation error code, if two ppl having the same email at the same time
+const REFRESH_COOKIE = 'rudood_refresh' /// the name of the refresh cookie
+
+
 
 // A real hash of a throwaway secret. Comparing against it on unknown-email logins
 // costs the same as a genuine wrong-password check, so response timing doesn't
 // reveal whether the account exists. A malformed placeholder would return early.
 const DUMMY_HASH = bcrypt.hashSync(crypto.randomUUID(), BCRYPT_ROUNDS)
 
+// factory function to create a custom error object, for each error
 function httpError(status, code, message) {
   const err = new Error(message)
   err.status = status
@@ -25,23 +29,39 @@ function httpError(status, code, message) {
   return err
 }
 
+
+// express validotr, if its isEmpty = true, that means the request is valid
+// and isArray = false, that means the request is invalid
+// that is a gate, before the request is processed, we check if the request is valid
+// if not, we return a 422 error
+
 function rejectInvalid(req) {
-  const result = validationResult(req)
-  if (result.isEmpty()) return null
-  const err = httpError(422, 'VALIDATION_ERROR', 'Request validation failed')
+  const result = validationResult(req) // validate the request
+  if (result.isEmpty()) return null // if the request is valid, we return null
+  const err = httpError(422, 'VALIDATION_ERROR', 'Request validation failed') // if the request is invalid, we return a 422 error
   err.details = result.array().map(({ path, msg }) => ({ field: path, message: msg }))
   return err
 }
 
+
+// ths fucntion reutnr one thing, which is the setting 
+// the settings are:
+// - httpOnly: true, so the cookie is not accessible by JavaScript
+// - secure: true, so the cookie is only sent over HTTPS
+// - sameSite: 'lax', so the cookie is only sent in cross-site requests if they are same-site
+// - path: '/auth', so the cookie is only sent to the /auth endpoint
+// - expiresAt: the expiration time of the cookie, if it is provided
+// the function returns an object with the settings
 function refreshCookieOptions(expiresAt) {
   return {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
+    httpOnly: true, // js cant read this cookie
+    secure: process.env.NODE_ENV === 'production', // 
     sameSite: 'lax',
     path: '/auth',
     ...(expiresAt ? { expires: expiresAt } : {}),
   }
 }
+
 
 function setRefreshCookie(res, token, expiresAt) {
   res.cookie(REFRESH_COOKIE, token, refreshCookieOptions(expiresAt))
@@ -50,6 +70,7 @@ function setRefreshCookie(res, token, expiresAt) {
 function clearRefreshCookie(res) {
   res.clearCookie(REFRESH_COOKIE, refreshCookieOptions())
 }
+
 
 async function issueTokens(user) {
   const accessToken = signAccessToken(user)

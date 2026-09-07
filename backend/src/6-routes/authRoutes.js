@@ -4,8 +4,8 @@
 const express = require('express')
 const rateLimit = require('express-rate-limit')
 const { body } = require('express-validator')
-const controller = require('../controllers/authController')
-const requireAuth = require('../middleware/requireAuth')
+const controller = require('../4-controllers/authController')
+const requireAuth = require('../5-middleware/requireAuth')
 
 const router = express.Router()
 
